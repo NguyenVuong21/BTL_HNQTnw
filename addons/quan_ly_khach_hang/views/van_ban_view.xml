@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_van_ban_search" model="ir.ui.view">
+            <field name="name">van_ban.search</field>
+            <field name="model">van_ban</field>
+            <field name="arch" type="xml">
+                <search string="Tìm kiếm văn bản">
+                    <field name="name"/>
+                    <field name="ten_tai_lieu"/>
+                    <field name="partner_id"/>
+                    <field name="nhan_vien_xu_ly_id"/>
+                    <field name="loai_tai_lieu"/>
+                    <separator/>
+                    <filter string="Văn bản mới (Nháp)" name="filter_nhap" domain="[('state', '=', 'nhap')]"/>
+                    <filter string="Cần chú ý (Sắp/Hết hạn)" name="filter_canh_bao" domain="[('tinh_trang_han', 'in', ['het_han', 'sap_het_han'])]"/>
+                    <group expand="0" string="Gom nhóm">
+                        <filter string="Nhân viên xử lý" name="group_by_nv" context="{'group_by': 'nhan_vien_xu_ly_id'}"/>
+                        <filter string="Loại tài liệu" name="group_by_loai" context="{'group_by': 'loai_tai_lieu'}"/>
+                        <filter string="Tình trạng hạn" name="group_by_han" context="{'group_by': 'tinh_trang_han'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_van_ban_tree" model="ir.ui.view">
+            <field name="name">van_ban.tree</field>
+            <field name="model">van_ban</field>
+            <field name="arch" type="xml">
+                <tree decoration-danger="tinh_trang_han == 'het_han'"
+                      decoration-warning="tinh_trang_han == 'sap_het_han'"
+                      decoration-success="tinh_trang_han == 'con_han'">
+                    <field name="name"/>
+                    <field name="ten_tai_lieu"/>
+                    <field name="loai_tai_lieu"/>
+                    <field name="ngay_het_han"/>
+                    <field name="tinh_trang_han" widget="badge"
+                        decoration-danger="tinh_trang_han == 'het_han'"
+                        decoration-warning="tinh_trang_han == 'sap_het_han'"
+                        decoration-success="tinh_trang_han == 'con_han'"/>
+                    <field name="partner_id"/>
+                    <field name="state" widget="badge"
+                        decoration-info="state == 'nhap'"
+                        decoration-success="state == 'hieu_luc'"
+                        decoration-danger="state == 'huy'"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_van_ban_form" model="ir.ui.view">
+            <field name="name">van_ban.form</field>
+            <field name="model">van_ban</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_duyet" string="Duyệt" type="object" class="btn-primary"
+                            attrs="{'invisible': [('state', '!=', 'nhap')]}"/>
+                        <button name="action_huy" string="Hủy" type="object" class="btn-danger"
+                            attrs="{'invisible': [('state', '=', 'huy')]}"/>
+                        <field name="state" widget="statusbar" statusbar_visible="nhap,hieu_luc,huy"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group string="Thông tin văn bản">
+                                <field name="name"/>
+                                <field name="ten_tai_lieu"/>
+                                <field name="loai_tai_lieu"/>
+                                <field name="ngay_het_han"/>
+                                <field name="tinh_trang_han" readonly="1"/>
+                                <field name="file_dinh_kem" filename="ten_file"/>
+                                <field name="ten_file" invisible="1"/>
+                            </group>
+                            <group string="Phân công">
+                                <field name="partner_id"/>
+                                <field name="nhan_vien_xu_ly_id"/>
+                                <field name="khach_hang_id"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_van_ban_graph" model="ir.ui.view">
+            <field name="name">van_ban.graph</field>
+            <field name="model">van_ban</field>
+            <field name="arch" type="xml">
+                <graph string="Thống kê Văn bản" type="pie">
+                    <field name="loai_tai_lieu" type="row"/>
+                </graph>
+            </field>
+        </record>
+
+        <record id="view_van_ban_pivot" model="ir.ui.view">
+            <field name="name">van_ban.pivot</field>
+            <field name="model">van_ban</field>
+            <field name="arch" type="xml">
+                <pivot>
+                    <field name="loai_tai_lieu" type="row"/>
+                    <field name="state" type="col"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="action_van_ban_all" model="ir.actions.act_window">
+            <field name="name">Tất cả Văn bản</field>
+            <field name="res_model">van_ban</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <record id="action_van_ban_cho_duyet" model="ir.actions.act_window">
+            <field name="name">Văn bản chờ phê duyệt</field>
+            <field name="res_model">van_ban</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('state', '=', 'nhap')]</field>
+        </record>
+
+        <record id="action_van_ban_kiem_soat_han" model="ir.actions.act_window">
+            <field name="name">Kiểm soát thời hạn văn bản</field>
+            <field name="res_model">van_ban</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{'search_default_group_by_han': 1}</field>
+        </record>
+
+        <record id="action_dashboard_van_ban" model="ir.actions.act_window">
+            <field name="name">Báo cáo Thống kê</field>
+            <field name="res_model">van_ban</field>
+            <field name="view_mode">graph,pivot</field>
+        </record>
+
+        <menuitem id="menu_van_ban_root" name="Văn bản" sequence="11"/>
+
+        <menuitem id="menu_vb_group_list" name="Danh mục" parent="menu_van_ban_root" sequence="1"/>
+            <menuitem id="menu_vb_all" name="Tất cả văn bản" parent="menu_vb_group_list" action="action_van_ban_all" sequence="1"/>
+            <menuitem id="menu_vb_draft" name="Văn bản nháp" parent="menu_vb_group_list" action="action_van_ban_cho_duyet" sequence="2"/>
+
+        <menuitem id="menu_vb_group_control" name="Kiểm soát hạn" parent="menu_van_ban_root" sequence="2"/>
+            <menuitem id="menu_vb_deadline" name="Theo dõi hiệu lực" parent="menu_vb_group_control" action="action_van_ban_kiem_soat_han" sequence="1"/>
+
+        <menuitem id="menu_vb_group_report" name="Báo cáo" parent="menu_van_ban_root" sequence="3"/>
+            <menuitem id="menu_vb_dash" name="Dashboard thống kê" parent="menu_vb_group_report" action="action_dashboard_van_ban" sequence="1"/>
+
+    </data>
+</odoo>

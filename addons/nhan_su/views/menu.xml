@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <menuitem
+            id="menu_root"
+            name="Quản lý nhân sự"
+            sequence="0"
+            web_icon="nhan_su,static/description/icon.png"/>
+          
+        <menuitem 
+            id="menu_nhan_vien_list" 
+            name="Nhân viên" 
+            parent="menu_root" 
+            action="action_nhan_vien"
+            sequence="1"/>
+            
+        <menuitem 
+            id="menu_dashboard_ns" 
+            name="Dashboard" 
+            parent="menu_root" 
+            action="action_dashboard_nhan_su" 
+            sequence="2"/>
+    </data>
+</odoo>

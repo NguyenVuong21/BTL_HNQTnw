@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_khach_hang_search" model="ir.ui.view">
+            <field name="name">khach_hang.search</field>
+            <field name="model">khach_hang</field>
+            <field name="arch" type="xml">
+                <search string="Tìm kiếm">
+                    <field name="ten_khach_hang"/>
+                    <field name="ma_khach_hang"/> 
+                    <field name="so_dien_thoai"/>
+                    <field name="nhan_vien_id"/>
+                    <separator/>
+                    <group expand="0" string="Gom nhóm">
+                        <filter string="Nhân viên phụ trách" name="group_by_nhan_vien" context="{'group_by': 'nhan_vien_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_khach_hang_form" model="ir.ui.view">
+            <field name="name">khach_hang.form</field>
+            <field name="model">khach_hang</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_tao_hop_dong" string="Tạo Hợp đồng" type="object" class="btn-primary"/>
+                        <button name="action_tao_bao_gia" string="Tạo Báo giá" type="object" class="btn-secondary"/>
+                        <button name="action_tao_toan_bo_ho_so" string="⚡ Tạo Full Hồ sơ" type="object" class="oe_highlight"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="ma_khach_hang" string="Mã hồ sơ"/>
+                            <h1>
+                                <field name="ma_khach_hang" readonly="1"/>
+                            </h1>
+                            <label for="ten_khach_hang" string="Tên khách hàng" class="oe_edit_only"/>
+                            <h2>
+                                <field name="ten_khach_hang" placeholder="Nhập tên khách hàng..."/>
+                            </h2>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="ma_so_thue"/>
+                                <field name="so_dien_thoai"/>
+                                <field name="email"/>
+                            </group>
+                            <group>
+                                <field name="dia_chi"/>
+                                <field name="nhan_vien_id" options="{'no_create': True, 'no_open': True}"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Hồ sơ &amp; Văn bản">
+                                <field name="van_ban_ids">
+                                    <tree editable="bottom" decoration-info="state == 'nhap'" decoration-success="state == 'hieu_luc'">
+                                        <field name="name"/>
+                                        <field name="loai_tai_lieu"/>
+                                        <field name="file_dinh_kem" filename="ten_file"/>
+                                        <field name="ten_file" invisible="1"/>
+                                        <field name="state" widget="badge" decoration-info="state == 'nhap'" decoration-success="state == 'hieu_luc'"/>
+                                        <button name="action_duyet" string="Duyệt" type="object" icon="fa-check" class="btn-success" attrs="{'invisible': [('state', '!=', 'nhap')]}"/>
+                                        <button name="action_huy" string="Hủy" type="object" icon="fa-times" class="btn-danger" attrs="{'invisible': [('state', '=', 'huy')]}"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_khach_hang_tree" model="ir.ui.view">
+            <field name="name">khach_hang.tree</field>
+            <field name="model">khach_hang</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="ma_khach_hang"/> 
+                    <field name="ten_khach_hang"/>
+                    <field name="so_dien_thoai"/>
+                    <field name="nhan_vien_id"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_khach_hang_graph" model="ir.ui.view">
+            <field name="name">khach_hang.graph</field>
+            <field name="model">khach_hang</field>
+            <field name="arch" type="xml">
+                <graph string="Thống kê Khách hàng" type="bar">
+                    <field name="nhan_vien_id" type="row"/>
+                </graph>
+            </field>
+        </record>
+
+        <record id="view_khach_hang_pivot" model="ir.ui.view">
+            <field name="name">khach_hang.pivot</field>
+            <field name="model">khach_hang</field>
+            <field name="arch" type="xml">
+                <pivot>
+                    <field name="nhan_vien_id" type="row"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="action_khach_hang" model="ir.actions.act_window">
+            <field name="name">Tất cả Khách hàng</field>
+            <field name="res_model">khach_hang</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="view_khach_hang_search"/>
+        </record>
+
+        <record id="action_khach_hang_moi" model="ir.actions.act_window">
+            <field name="name">Khách hàng mới (Chưa phân công)</field>
+            <field name="res_model">khach_hang</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('nhan_vien_id', '=', False)]</field>
+        </record>
+
+        <record id="action_crm_hop_dong" model="ir.actions.act_window">
+            <field name="name">Danh sách Hợp đồng</field>
+            <field name="res_model">van_ban</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('loai_tai_lieu', '=', 'hop_dong')]</field>
+        </record>
+
+        <record id="action_dashboard_khach_hang" model="ir.actions.act_window">
+            <field name="name">Dashboard Khách hàng</field>
+            <field name="res_model">khach_hang</field>
+            <field name="view_mode">graph,pivot</field>
+        </record>
+
+        <menuitem id="menu_crm_root" name="CRM" sequence="10"/>
+
+        <menuitem id="menu_kh_main" name="Khách hàng" parent="menu_crm_root" sequence="1"/>
+            <menuitem id="menu_kh_all" name="Tất cả khách hàng" parent="menu_kh_main" action="action_khach_hang" sequence="1"/>
+            <menuitem id="menu_kh_new" name="Khách hàng mới" parent="menu_kh_main" action="action_khach_hang_moi" sequence="2"/>
+
+        <menuitem id="menu_crm_nghiep_vu" name="Nghiệp vụ" parent="menu_crm_root" sequence="2"/>
+            <menuitem id="menu_crm_contract" name="Hợp đồng khách hàng" parent="menu_crm_nghiep_vu" action="action_crm_hop_dong" sequence="1"/>
+
+        <menuitem id="menu_bc_main" name="Báo cáo" parent="menu_crm_root" sequence="3"/>
+            <menuitem id="menu_bc_dash" name="Dashboard Phân tích" parent="menu_bc_main" action="action_dashboard_khach_hang" sequence="1"/>
+            
+    </data>
+</odoo>
